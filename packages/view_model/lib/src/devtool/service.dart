@@ -189,9 +189,11 @@ class DevToolsService {
     final graph = tracker.dependencyGraph;
 
     final dependencies = <Map<String, dynamic>>[];
+    final Set<String> watcherIds = {};
 
     for (final vm in graph.viewModelInfos.values) {
       for (final watcher in vm.watchers.entries) {
+        watcherIds.add(watcher.key);
         dependencies.add({
           'from': watcher.key,
           'to': vm.instanceId,
@@ -200,15 +202,24 @@ class DevToolsService {
       }
     }
 
+    final vmNodes = graph.viewModelInfos.values.map((vm) => {
+          'id': vm.instanceId,
+          'type': vm.typeName,
+          'label': '${vm.typeName}\n${vm.key ?? vm.instanceId}',
+          'isActive': !vm.isDisposed,
+          'nodeType': 'vm',
+        });
+
+    final vefNodes = watcherIds.map((id) => {
+          'id': id,
+          'type': 'VEF',
+          'label': id,
+          'isActive': true,
+          'nodeType': 'vef',
+        });
+
     return {
-      'nodes': graph.viewModelInfos.values
-          .map((vm) => {
-                'id': vm.instanceId,
-                'type': vm.typeName,
-                'label': '${vm.typeName}\n${vm.key ?? vm.instanceId}',
-                'isActive': true,
-              })
-          .toList(),
+      'nodes': [...vmNodes, ...vefNodes].toList(),
       'edges': dependencies,
     };
   }
