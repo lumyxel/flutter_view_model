@@ -285,9 +285,8 @@ class ViewModelTile extends StatelessWidget {
     );
   }
 
-  List<String> _getWatchers(ViewModelInfo viewModel) {
-    final watchers = viewModel.properties['watchers'] as List<dynamic>? ?? [];
-    return watchers.map((w) => w.toString()).toList();
+  List<WatcherInfo> _getWatchers(ViewModelInfo viewModel) {
+    return viewModel.properties['watchers'] as List<WatcherInfo>? ?? [];
   }
 
   int _getWatchersCount(ViewModelInfo viewModel) {
@@ -495,7 +494,7 @@ class ViewModelDetailsDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildWatchersTab(BuildContext context, List<String> watchers) {
+  Widget _buildWatchersTab(BuildContext context, List<WatcherInfo> watchers) {
     if (watchers.isEmpty) {
       return const Center(
         child: Column(
@@ -513,26 +512,43 @@ class ViewModelDetailsDialog extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       itemCount: watchers.length,
       itemBuilder: (context, index) {
+        final watcher = watchers[index];
+        final isWatch = watcher.isWatch;
         return Card(
           margin: const EdgeInsets.only(bottom: 8),
           child: ListTile(
             leading: CircleAvatar(
               radius: 16,
-              backgroundColor: Colors.blue.withAlpha(51),
-              child: Text(
-                '${index + 1}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.blue,
-                ),
+              backgroundColor:
+                  (isWatch ? Colors.blue : Colors.grey).withAlpha(51),
+              child: Icon(
+                isWatch ? Icons.visibility : Icons.visibility_off,
+                size: 16,
+                color: isWatch ? Colors.blue : Colors.grey,
               ),
             ),
             title: SelectableText(
-              watchers[index],
+              watcher.id,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontFamily: 'monospace',
                   ),
+            ),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: (isWatch ? Colors.blue : Colors.grey).withAlpha(25),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(
+                  color: (isWatch ? Colors.blue : Colors.grey).withAlpha(76),
+                ),
+              ),
+              child: Text(
+                isWatch ? 'WATCH' : 'READ',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: isWatch ? Colors.blue : Colors.grey,
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
             ),
           ),
         );
@@ -540,9 +556,8 @@ class ViewModelDetailsDialog extends StatelessWidget {
     );
   }
 
-  List<String> _getWatchers(ViewModelInfo viewModel) {
-    final watchers = viewModel.properties['watchers'] as List<dynamic>? ?? [];
-    return watchers.map((w) => w.toString()).toList();
+  List<WatcherInfo> _getWatchers(ViewModelInfo viewModel) {
+    return viewModel.properties['watchers'] as List<WatcherInfo>? ?? [];
   }
 
   String _formatFullDateTime(DateTime dateTime) {

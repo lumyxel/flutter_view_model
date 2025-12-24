@@ -321,7 +321,7 @@ mixin class Vef implements VefInterface {
   }) {
     final res = _instanceController.getInstance<VM>(
       factory: InstanceFactory(
-        arg: arg,
+        arg: arg.copyWith(isWatch: listen),
       ),
     );
 
@@ -558,6 +558,7 @@ mixin class Vef implements VefInterface {
             arg: InstanceArg(
               key: key,
               tag: tag,
+              isWatch: listen,
             ),
             builder: factory.build,
           ),

@@ -148,7 +148,7 @@ class AutoDisposeInstanceController {
           });
         }
         // bind vef
-        notifier.bindVef(vef.id);
+        notifier.bindVef(vef.id, InstanceArg(vefId: vef.id, isWatch: listen));
       }
       result.add(notifier.instance);
     }

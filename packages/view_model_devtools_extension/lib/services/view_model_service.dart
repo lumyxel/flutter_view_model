@@ -178,7 +178,9 @@ class ViewModelInfo {
       properties: {
         'key': json['key'],
         'tag': json['tag'],
-        'watchers': json['watchers'] as List<dynamic>? ?? [],
+        'watchers': (json['watchers'] as List<dynamic>? ?? [])
+            .map((e) => WatcherInfo.fromJson(e as Map<String, dynamic>))
+            .toList(),
         if (isDisposed && json['disposeTime'] != null)
           'disposeTime': json['disposeTime'],
       },
@@ -187,6 +189,25 @@ class ViewModelInfo {
           ? DateTime.parse(json['disposeTime'] as String)
           : DateTime.parse(json['createdAt'] as String),
     );
+  }
+}
+
+class WatcherInfo {
+  final String id;
+  final bool isWatch;
+
+  WatcherInfo({required this.id, required this.isWatch});
+
+  factory WatcherInfo.fromJson(Map<String, dynamic> json) {
+    return WatcherInfo(
+      id: json['id'] as String,
+      isWatch: json['isWatch'] as bool? ?? true,
+    );
+  }
+
+  @override
+  String toString() {
+    return '$id (${isWatch ? 'watch' : 'read'})';
   }
 }
 

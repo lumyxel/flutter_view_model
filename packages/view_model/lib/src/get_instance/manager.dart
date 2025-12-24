@@ -274,3 +274,122 @@ class InstanceFactory<T> {
     return '$T InstanceFactory{arg: $arg}';
   }
 }
+
+/// Arguments for ViewModel instance creation and identification.
+///
+/// This class encapsulates the metadata needed to create, identify, and
+/// manage ViewModel instances. It contains information about instance
+/// keys, tags, and watcher relationships.
+///
+/// Key components:
+/// - **key**: Unique identifier for instance caching
+/// - **tag**: Logical grouping identifier for related instances
+/// - **watchId**: Identifier for the component watching this instance
+///
+/// Example:
+/// ```dart
+/// // Create with specific key for caching
+/// final arg = InstanceArg(key: 'user_profile');
+///
+/// // Create with tag for logical grouping
+/// final taggedArg = InstanceArg(tag: 'dashboard_widgets');
+///
+/// // Create with watcher for lifecycle tracking
+/// final watchedArg = InstanceArg(watchId: 'widget_123');
+/// ```
+class InstanceArg {
+  /// Unique identifier for instance caching.
+  ///
+  /// When provided, this key is used to cache and retrieve instances.
+  /// Multiple requests with the same key will return the same instance.
+  /// If null, a UUID will be generated automatically.
+  final Object? key;
+
+  /// Logical grouping identifier for related instances.
+  ///
+  /// Tags can be used to group related instances or find instances
+  /// that serve similar purposes. Unlike keys, multiple instances
+  /// can share the same tag.
+  final Object? tag;
+
+  /// Identifier for the component watching this instance.
+  ///
+  /// This ID is used for lifecycle tracking and automatic cleanup.
+  /// When the watcher is disposed, the instance can be automatically
+  /// cleaned up if no other watchers remain.
+  final String? vefId;
+
+  /// Whether the watcher is listening for updates.
+  ///
+  /// This is used to distinguish between watchers that are just reading
+  /// the ViewModel state and those that are actively listening for changes.
+  final bool? isWatch;
+
+//<editor-fold desc="Data Methods">
+  /// Creates new instance arguments.
+  ///
+  /// Parameters:
+  /// - [key]: Unique identifier for caching (optional)
+  /// - [tag]: Logical grouping identifier (optional)
+  /// - [vefId]: Watcher identifier for lifecycle tracking (optional)
+  /// - [isWatch]: Whether the watcher is listening for updates
+  const InstanceArg({
+    this.key,
+    this.tag,
+    this.vefId,
+    this.isWatch,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InstanceArg &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          tag == other.tag &&
+          vefId == other.vefId &&
+          isWatch == other.isWatch);
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ tag.hashCode ^ vefId.hashCode ^ isWatch.hashCode;
+
+  @override
+  String toString() {
+    return 'InstanceArg( key: $key, tag: $tag, vefId: $vefId, isWatch: $isWatch)';
+  }
+
+  InstanceArg copyWith({
+    Object? key,
+    Object? tag,
+    String? vefId,
+    bool? isWatch,
+  }) {
+    return InstanceArg(
+      key: key ?? this.key,
+      tag: tag ?? this.tag,
+      vefId: vefId ?? this.vefId,
+      isWatch: isWatch ?? this.isWatch,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'key': key,
+      'tag': tag,
+      'vefId': vefId,
+      'isWatch': isWatch,
+    };
+  }
+
+  factory InstanceArg.fromMap(Map<String, dynamic> map) {
+    return InstanceArg(
+      key: map['key'],
+      tag: map['tag'] as Object,
+      vefId: map['vefId'] as String,
+      isWatch: map['isWatch'] as bool?,
+    );
+  }
+
+//</editor-fold>
+}

@@ -154,7 +154,9 @@ class DevToolsService {
               'isDisposed': vm.isDisposed,
               'createdAt': vm.createTime.toIso8601String(),
               'disposeTime': vm.disposeTime?.toIso8601String(),
-              'watchers': vm.watchers.toList(),
+              'watchers': vm.watchers.entries
+                  .map((e) => {'id': e.key, 'isWatch': e.value})
+                  .toList(),
             })
         .toList();
 
@@ -189,11 +191,11 @@ class DevToolsService {
     final dependencies = <Map<String, dynamic>>[];
 
     for (final vm in graph.viewModelInfos.values) {
-      for (final watcher in vm.watchers) {
+      for (final watcher in vm.watchers.entries) {
         dependencies.add({
-          'from': watcher,
+          'from': watcher.key,
           'to': vm.instanceId,
-          'type': 'watches',
+          'type': watcher.value ? 'watch' : 'read',
         });
       }
     }
