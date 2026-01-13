@@ -140,7 +140,7 @@ class Store<T> {
       final notifier = _instances[realKey]!;
       final newBind = vefId != null && !notifier.bindedVefIds.contains(vefId);
       if (newBind) {
-        notifier.bindVef(vefId);
+        notifier.bindVef(vefId, factory.arg);
       }
       return notifier;
     }
@@ -248,11 +248,19 @@ class InstanceHandle<T> with ChangeNotifier {
   ///
   /// Parameters:
   /// - [id]: The watcher ID to add (ignored if null or already exists)
-  void bindVef(String? id) {
-    if (bindedVefIds.contains(id) || id == null) return;
+  /// - [bindArg]: The argument used for binding, containing isWatch status
+  void bindVef(String? id, InstanceArg bindArg) {
+    if (id == null) return;
+    if (bindedVefIds.contains(id)) {
+      // If already bound, still notify instance to update tracker (e.g. read -> watch upgrade)
+      if (_instance is InstanceLifeCycle) {
+        (_instance as InstanceLifeCycle).onBindVef(bindArg, id);
+      }
+      return;
+    }
     bindedVefIds.add(id);
     if (_instance is InstanceLifeCycle) {
-      (_instance as InstanceLifeCycle).onBindVef(arg, id);
+      (_instance as InstanceLifeCycle).onBindVef(bindArg, id);
     }
   }
 
@@ -342,7 +350,7 @@ class InstanceHandle<T> with ChangeNotifier {
     if (_instance is InstanceLifeCycle) {
       (_instance as InstanceLifeCycle).onCreate(arg);
     }
-    bindVef(arg.vefId);
+    bindVef(arg.vefId, arg);
   }
 
   /// Safely calls the instance's disposal method.

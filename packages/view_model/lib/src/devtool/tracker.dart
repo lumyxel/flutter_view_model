@@ -174,8 +174,10 @@ class DevToolTracker extends ViewModelLifecycle {
     // Update watchers in viewModel information
     final info = _viewModelInfos[instanceId];
     if (info != null) {
+      final newWatchers = Map<String, bool>.from(info.watchers);
+      newWatchers[vefId] = arg.isWatch ?? true;
       _viewModelInfos[instanceId] = info.copyWith(
-        watchers: {...info.watchers, vefId},
+        watchers: newWatchers,
       );
     }
 
@@ -210,7 +212,7 @@ class DevToolTracker extends ViewModelLifecycle {
     // Remove watcher from viewModel information
     final info = _viewModelInfos[instanceId];
     if (info != null) {
-      final newWatchers = Set<String>.from(info.watchers);
+      final newWatchers = Map<String, bool>.from(info.watchers);
       newWatchers.remove(vefId);
       _viewModelInfos[instanceId] = info.copyWith(watchers: newWatchers);
     }
@@ -239,13 +241,13 @@ class DevToolTracker extends ViewModelLifecycle {
       _viewModelInfos[instanceId] = info.copyWith(
         isDisposed: true,
         disposeTime: DateTime.now(),
-        watchers: <String>{}, // Clear watchers as they are no longer valid
+        watchers: <String, bool>{}, // Clear watchers as they are no longer valid
       );
     }
 
     // Clean up related watcher mappings
     if (info != null) {
-      for (final watcherId in info.watchers) {
+      for (final watcherId in info.watchers.keys) {
         final viewModels = _vefIds[watcherId];
         if (viewModels != null) {
           viewModels.remove(typeName);
@@ -364,7 +366,8 @@ class ViewModelInfo {
   final DateTime createTime;
 
   /// Set of watcher IDs currently watching this ViewModel.
-  final Set<String> watchers;
+  /// Key is watcher ID, value is boolean indicating if it is a watcher (true) or just reading (false).
+  final Map<String, bool> watchers;
 
   /// Whether this ViewModel instance has been disposed.
   final bool isDisposed;
@@ -417,7 +420,7 @@ class ViewModelInfo {
     Object? key,
     String? tag,
     DateTime? createTime,
-    Set<String>? watchers,
+    Map<String, bool>? watchers,
     bool? isDisposed,
     DateTime? disposeTime,
   }) {
@@ -487,7 +490,7 @@ class DependencyGraph {
       final instanceIds = typeToInstances[typeName] ?? {};
       for (final instanceId in instanceIds) {
         final info = viewModelInfos[instanceId];
-        if (info != null && info.watchers.contains(watcherId)) {
+        if (info != null && info.watchers.containsKey(watcherId)) {
           result.add(info);
         }
       }
